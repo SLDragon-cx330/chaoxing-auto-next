@@ -2,14 +2,21 @@
 
 <p align="center">
   <strong>为爱发电 · Chrome 扩展</strong><br/>
-  超星 / 泛雅网课播完自动下一节 · 1–10 倍速 · 常驻实时日志面板
+  超星 / 泛雅网课播完自动下一节 · 1–10 倍速 · 开始/停止 · 常驻实时日志面板
 </p>
 
 <p align="center">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-blue.svg" />
   <img alt="manifest" src="https://img.shields.io/badge/Manifest-V3-brightgreen.svg" />
   <img alt="speed" src="https://img.shields.io/badge/倍速-1x--10x-orange.svg" />
+  <img alt="control" src="https://img.shields.io/badge/控制-开始%20%2F%20停止-22c55e.svg" />
   <img alt="platform" src="https://img.shields.io/badge/平台-超星%20%2F%20泛雅-0ea5e9.svg" />
+</p>
+
+<p align="center">
+  <img src="https://cz930.com/ruoyi-api/profile/upload/2026/12/04/cover_20261204231012A010.png" alt="超星自动下一集软件界面" width="95%" />
+  <br/>
+  <sub>软件界面：开始 / 停止 · 1–10 倍速 · 左控制 / 右实时日志</sub>
 </p>
 
 ---
@@ -23,21 +30,15 @@
     <td width="50%" align="center">
       <img src="https://cz930.com/ruoyi-api/profile/upload/2026/12/04/cover_20261204230314A007.png" alt="学习平台登录页" />
       <br/>
-      <sub>图一 · 学习平台登录页</sub>
+      <sub>学习平台登录页</sub>
     </td>
     <td width="50%" align="center">
       <img src="https://cz930.com/ruoyi-api/profile/upload/2026/12/04/cover_20261204230401A008.png" alt="继续教育网首页" />
       <br/>
-      <sub>图二 · 继续教育网首页</sub>
+      <sub>继续教育网首页</sub>
     </td>
   </tr>
 </table>
-
-<p align="center">
-  <img src="https://cz930.com/ruoyi-api/profile/upload/2026/12/04/cover_20261204230444A009.png" alt="扩展实时面板效果" width="92%" />
-  <br/>
-  <sub>图三 · 章节学习页：左控制 / 右实时日志，播完自动下一集</sub>
-</p>
 
 ---
 
