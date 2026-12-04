@@ -1,0 +1,233 @@
+#cx-auto-root {
+  all: initial;
+  position: fixed !important;
+  left: 12px !important;
+  bottom: 12px !important;
+  z-index: 2147483646 !important;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif !important;
+}
+
+#cx-auto-root * {
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+#cx-auto-panel {
+  width: 560px;
+  max-width: calc(100vw - 24px);
+  background: rgba(15, 23, 42, 0.96);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+#cx-auto-panel.cx-collapsed .cx-body {
+  display: none;
+}
+
+#cx-auto-panel .cx-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(90deg, #0ea5e9 0%, #0369a1 100%);
+  color: #fff;
+  cursor: move;
+  user-select: none;
+}
+
+#cx-auto-panel .cx-header-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#cx-auto-panel .cx-header-actions {
+  display: flex;
+  gap: 6px;
+}
+
+#cx-auto-panel .cx-header button {
+  border: 0;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#cx-auto-panel .cx-body {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  min-height: 220px;
+}
+
+#cx-auto-panel .cx-left,
+#cx-auto-panel .cx-right {
+  padding: 10px 12px;
+}
+
+#cx-auto-panel .cx-left {
+  border-right: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+#cx-auto-panel .cx-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #7dd3fc;
+}
+
+#cx-auto-panel .cx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+#cx-auto-panel .cx-hint {
+  color: #94a3b8;
+  font-size: 11px;
+  margin: -4px 0 8px;
+}
+
+#cx-auto-panel select,
+#cx-auto-panel button.cx-btn {
+  width: 100%;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 7px 8px;
+  font-size: 12px;
+}
+
+#cx-auto-panel button.cx-btn {
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+#cx-auto-panel button.cx-btn-primary {
+  background: #0284c7;
+  border-color: #0369a1;
+  font-weight: 700;
+}
+
+#cx-auto-panel .cx-switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+#cx-auto-panel .cx-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+#cx-auto-panel .cx-slider {
+  position: absolute;
+  inset: 0;
+  background: #475569;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+#cx-auto-panel .cx-slider::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 3px;
+  top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.15s;
+}
+
+#cx-auto-panel .cx-switch input:checked + .cx-slider {
+  background: #34d399;
+}
+
+#cx-auto-panel .cx-switch input:checked + .cx-slider::before {
+  transform: translateX(18px);
+}
+
+#cx-auto-panel .cx-meta {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.45;
+  word-break: break-all;
+}
+
+#cx-auto-panel .cx-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#cx-auto-panel .cx-log {
+  flex: 1;
+  min-height: 160px;
+  max-height: 220px;
+  overflow: auto;
+  background: #020617;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#cx-auto-panel .cx-log .cx-log-line {
+  display: block;
+  margin-bottom: 3px;
+}
+
+#cx-auto-panel .cx-log .cx-log-time {
+  color: #38bdf8;
+  margin-right: 6px;
+}
+
+#cx-auto-panel .cx-log .cx-log-warn {
+  color: #fbbf24;
+}
+
+#cx-auto-panel .cx-log .cx-log-err {
+  color: #f87171;
+}
+
+#cx-auto-panel .cx-log .cx-log-ok {
+  color: #34d399;
+}
+
+#cx-auto-fab {
+  display: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: #0ea5e9;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+#cx-auto-root.cx-fab-only #cx-auto-panel {
+  display: none;
+}
+
+#cx-auto-root.cx-fab-only #cx-auto-fab {
+  display: inline-flex;
+}

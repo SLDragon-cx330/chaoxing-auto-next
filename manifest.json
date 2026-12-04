@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "超星自动下一集",
+  "version": "1.2.0",
+  "description": "页面常驻面板：视频结束自动下一节，支持强制倍速与实时日志",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": [
+    "*://*.chaoxing.com/*",
+    "*://*.edu.cn/*",
+    "*://*.xueyinonline.com/*",
+    "*://*.xidian.edu.cn/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "超星自动下一集",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["page-hook.js"],
+      "matches": [
+        "*://*.chaoxing.com/*",
+        "*://*.edu.cn/*",
+        "*://*.xueyinonline.com/*",
+        "*://*.xidian.edu.cn/*"
+      ]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.chaoxing.com/*",
+        "*://*.edu.cn/*",
+        "*://*.xueyinonline.com/*",
+        "*://*.xidian.edu.cn/*"
+      ],
+      "js": ["content.js"],
+      "css": ["panel.css"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ]
+}
