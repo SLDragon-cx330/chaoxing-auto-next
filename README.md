@@ -1,35 +1,92 @@
-# 超星自动下一集（Chrome 扩展）
+# 超星自动下一集
 
-为爱发电的开源小工具：超星 / 泛雅网课视频播完后自动跳转下一节，支持 1–10 倍速与页面常驻日志面板。
+<p align="center">
+  <strong>为爱发电 · Chrome 扩展</strong><br/>
+  超星 / 泛雅网课播完自动下一节 · 1–10 倍速 · 常驻实时日志面板
+</p>
 
-> **声明**：请遵守学校与平台规定。本项目仅供学习交流，使用风险自负；作者不对账号封禁、成绩无效等后果负责。
+<p align="center">
+  <img alt="license" src="https://img.shields.io/badge/license-MIT-blue.svg" />
+  <img alt="manifest" src="https://img.shields.io/badge/Manifest-V3-brightgreen.svg" />
+  <img alt="speed" src="https://img.shields.io/badge/倍速-1x--10x-orange.svg" />
+  <img alt="platform" src="https://img.shields.io/badge/平台-超星%20%2F%20泛雅-0ea5e9.svg" />
+</p>
+
+---
+
+## 适用场景
+
+面向陕西继续教育等超星系网课学习页：登录进课、挂机连播、少点几次鼠标。
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="https://cz930.com/ruoyi-api/profile/upload/2026/12/04/cover_20261204230314A007.png" alt="学习平台登录页" />
+      <br/>
+      <sub>图一 · 学习平台登录页</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="https://cz930.com/ruoyi-api/profile/upload/2026/12/04/cover_20261204230401A008.png" alt="继续教育网首页" />
+      <br/>
+      <sub>图二 · 继续教育网首页</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="https://cz930.com/ruoyi-api/profile/upload/2026/12/04/cover_20261204230444A009.png" alt="扩展实时面板效果" width="92%" />
+  <br/>
+  <sub>图三 · 章节学习页：左控制 / 右实时日志，播完自动下一集</sub>
+</p>
+
+---
 
 ## 功能
 
-- 视频结束后自动点击目录下一节（可优先未完成任务点）
-- 1x–10x 倍速（对抗页面强制打回 1x）
-- 切集后自动点击大播放按钮，减少卡住
-- 页面左下角常驻面板：左侧控制、右侧实时日志
+| 能力 | 说明 |
+| --- | --- |
+| 自动下一集 | 视频 `ended` 后点击目录下一节，可优先未完成任务点 |
+| 1x–10x 倍速 | 面板下拉选择；对抗页面周期性打回 1x |
+| 自动播放 | 切集后自动点大播放按钮，减少卡住 |
+| 常驻面板 | 左控制、右日志，可拖动 / 收起 / 隐藏 |
+| iframe 适配 | 深入嵌套播放器，定位 `#video_html5_api` |
+
+---
 
 ## 安装
 
-1. 下载或 `git clone` 本仓库
+1. 下载本仓库（Code → Download ZIP）或：
+
+```bash
+git clone https://github.com/SLDragon-cx330/chaoxing-auto-next.git
+```
+
 2. Chrome 打开 `chrome://extensions/`
-3. 打开右上角 **开发者模式**
+3. 右上角打开 **开发者模式**
 4. 点击 **加载已解压的扩展程序**
 5. 选择本仓库文件夹
-6. 打开网课学习页，左下角会出现控制面板
+6. 打开网课学习页，左下角出现「超星自动下一集」面板
 
-更新后请在扩展页点 **重新加载**，并对网课页按 `Ctrl+F5` 强刷。
+更新后：扩展页点 **重新加载**，网课页 `Ctrl+F5` 强刷。
 
-## 适配说明
+---
 
-主要适配超星学习页目录结构：
+## 使用提示
 
-- `.posCatalog_active` / `span.posCatalog_name` / `.jobUnfinishCount`
-- 视频常在嵌套 iframe：`iframe#iframe` → `ananas/modules/video` → `#video_html5_api`
+- 先手动播一下，再挂机更稳（浏览器自动播放策略）
+- 电脑电源设为「从不休眠」，浏览器保持打开
+- 面板可点 **立即播放 / 手动下一节 / 重新扫描视频**
+- 日志里若出现 `iframe 内找到 video`、`已点击播放按钮`，说明运行正常
 
-## 目录
+---
+
+## 声明
+
+请遵守学校与平台规定。本项目仅供学习交流，**为爱发电、开源分享**；使用风险自负，作者不对账号封禁、成绩无效等后果负责。
+
+---
+
+## 目录结构
 
 ```
 manifest.json   # MV3 扩展清单
@@ -42,4 +99,4 @@ icons/          # 图标
 
 ## License
 
-MIT
+[MIT](./LICENSE) © SLDragon-cx330
