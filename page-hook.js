@@ -3,7 +3,7 @@
   window.__cxAutoHookInstalled = true;
 
   const state = {
-    enabled: true,
+    enabled: false,
     speed: 2,
     autoPlay: true,
   };
@@ -130,6 +130,16 @@
     if (typeof data.enabled === "boolean") state.enabled = data.enabled;
     if (typeof data.autoPlay === "boolean") state.autoPlay = data.autoPlay;
     if (data.speed != null) state.speed = Number(data.speed) || 1;
+    if (data.action === "pause") {
+      state.enabled = false;
+      state.autoPlay = false;
+      document.querySelectorAll("video").forEach((v) => {
+        try {
+          v.pause();
+        } catch (_) {}
+      });
+      return;
+    }
     if (data.action === "play") {
       tryAutoPlay();
     }

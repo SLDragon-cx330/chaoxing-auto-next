@@ -1,6 +1,6 @@
 (() => {
   const DEFAULTS = {
-    enabled: true,
+    enabled: false, // 默认停止，需手动点「开始」
     autoNext: true,
     skipFinished: true,
     speed: 2,
@@ -114,12 +114,56 @@
   }
 
   function requestPlayEverywhere(reason = "") {
+    if (!settings.enabled) return;
     playBoostUntil = Date.now() + 20000;
     notifyHook({ action: "play" });
     window.postMessage({ source: BUS, type: "PLAY", reason }, "*");
     tryClickPlayButtons();
     getLocalVideos().forEach((v) => tryAutoPlay(v, true));
     if (reason) pushLog(`请求自动播放: ${reason}`);
+  }
+
+  function pauseAllVideos() {
+    const pauseInDoc = (doc) => {
+      if (!doc) return;
+      doc.querySelectorAll("video").forEach((v) => {
+        try {
+          v.pause();
+        } catch (_) {}
+      });
+      doc.querySelectorAll("iframe").forEach((frame) => {
+        try {
+          pauseInDoc(frame.contentDocument);
+        } catch (_) {}
+      });
+    };
+    pauseInDoc(document);
+    notifyHook({ action: "pause", enabled: false, autoPlay: false });
+  }
+
+  async function startAutomation() {
+    settings.enabled = true;
+    await chrome.storage.sync.set({ enabled: true });
+    window.postMessage({ source: BUS, type: "APPLY", settings: { ...settings } }, "*");
+    notifyHook({ enabled: true, autoPlay: true, action: "play" });
+    broadcastToSameOriginFrames();
+    applySpeedToVideos("start");
+    requestPlayEverywhere("user-start");
+    syncPanelControls();
+    pushLog("▶ 已开始：自动下一集 / 倍速 / 自动播放已启用", "ok");
+  }
+
+  async function stopAutomation() {
+    settings.enabled = false;
+    playBoostUntil = 0;
+    switching = false;
+    await chrome.storage.sync.set({ enabled: false });
+    window.postMessage({ source: BUS, type: "APPLY", settings: { ...settings } }, "*");
+    notifyHook({ enabled: false, autoPlay: false, action: "pause" });
+    broadcastToSameOriginFrames();
+    pauseAllVideos();
+    syncPanelControls();
+    pushLog("⏹ 已停止：自动化已关闭，视频已暂停", "warn");
   }
 
   async function loadSettings() {
@@ -398,18 +442,24 @@
     });
 
     video.addEventListener("loadedmetadata", () => {
+      if (!settings.enabled) return;
       applySpeedToVideos("loadedmetadata");
       requestPlayEverywhere("loadedmetadata");
     });
 
     video.addEventListener("canplay", () => {
+      if (!settings.enabled) return;
       tryAutoPlay(video, true);
       tryClickPlayButtons();
     });
 
-    video.addEventListener("play", () => applySpeedToVideos("play"));
-    applySpeedToVideos("bind");
-    requestPlayEverywhere("bind-video");
+    video.addEventListener("play", () => {
+      if (settings.enabled) applySpeedToVideos("play");
+    });
+    if (settings.enabled) {
+      applySpeedToVideos("bind");
+      requestPlayEverywhere("bind-video");
+    }
   }
 
   function scanVideos() {
@@ -449,11 +499,13 @@
 
   function syncPanelControls() {
     if (!isTop || !panelMounted) return;
-    const enabled = document.querySelector("#cx-enabled");
     const autoNext = document.querySelector("#cx-autoNext");
     const skipFinished = document.querySelector("#cx-skipFinished");
     const speed = document.querySelector("#cx-speed");
-    if (enabled) enabled.checked = !!settings.enabled;
+    const status = document.querySelector("#cx-run-status");
+    const startBtn = document.querySelector("#cx-start-btn");
+    const stopBtn = document.querySelector("#cx-stop-btn");
+    const panel = document.querySelector("#cx-auto-panel");
     if (autoNext) autoNext.checked = !!settings.autoNext;
     if (skipFinished) skipFinished.checked = !!settings.skipFinished;
     if (speed) {
@@ -466,14 +518,23 @@
       }
       speed.value = v;
     }
+    if (status) {
+      status.textContent = settings.enabled ? "运行中" : "已停止";
+      status.classList.toggle("cx-running", !!settings.enabled);
+      status.classList.toggle("cx-stopped", !settings.enabled);
+    }
+    if (startBtn) startBtn.disabled = !!settings.enabled;
+    if (stopBtn) stopBtn.disabled = !settings.enabled;
+    if (panel) panel.classList.toggle("cx-is-running", !!settings.enabled);
     setMeta(
-      `运行中 · ${settings.enabled ? "开启" : "关闭"} · 倍速 ${settings.speed}x · ${frameTag}`
+      `${settings.enabled ? "▶ 运行中" : "⏹ 已停止"} · 倍速 ${settings.speed}x · ${frameTag}`
     );
   }
 
   async function saveFromPanel() {
+    const wasEnabled = !!settings.enabled;
     settings = {
-      enabled: document.querySelector("#cx-enabled").checked,
+      enabled: wasEnabled, // 运行状态只由开始/停止控制
       autoNext: document.querySelector("#cx-autoNext").checked,
       skipFinished: document.querySelector("#cx-skipFinished").checked,
       speed: Math.min(
@@ -484,10 +545,10 @@
     await chrome.storage.sync.set(settings);
     window.postMessage({ source: BUS, type: "APPLY", settings: { ...settings } }, "*");
     notifyHook();
-    applySpeedToVideos("panel-save");
+    if (settings.enabled) applySpeedToVideos("panel-save");
     broadcastToSameOriginFrames();
     pushLog(
-      `已保存: enabled=${settings.enabled}, autoNext=${settings.autoNext}, speed=${settings.speed}`,
+      `已保存设置: autoNext=${settings.autoNext}, speed=${settings.speed}x（运行状态不变）`,
       "ok"
     );
     syncPanelControls();
@@ -539,17 +600,23 @@
         <div class="cx-body">
           <div class="cx-left">
             <div class="cx-section-title">控制</div>
-            <div class="cx-row"><span>启用插件</span>${makeSwitch("cx-enabled", true)}</div>
+            <div class="cx-run-row">
+              <span id="cx-run-status" class="cx-run-status cx-stopped">已停止</span>
+            </div>
+            <div class="cx-run-actions">
+              <button type="button" class="cx-btn cx-btn-start" id="cx-start-btn">开始</button>
+              <button type="button" class="cx-btn cx-btn-stop" id="cx-stop-btn" disabled>停止</button>
+            </div>
+            <div class="cx-hint">点「开始」才自动化；点「停止」立刻暂停并关闭自动化</div>
             <div class="cx-row"><span>自动下一集</span>${makeSwitch("cx-autoNext", true)}</div>
             <div class="cx-row"><span>只跳未完成</span>${makeSwitch("cx-skipFinished", true)}</div>
-            <div class="cx-hint">左侧改设置后点保存生效</div>
             <div class="cx-row" style="display:block;">
               <div style="margin-bottom:6px;">播放倍速（1–10）</div>
               <select id="cx-speed">
                 ${speedOptionsHtml(2)}
               </select>
             </div>
-            <button type="button" class="cx-btn cx-btn-primary" id="cx-save-btn">保存并应用</button>
+            <button type="button" class="cx-btn cx-btn-primary" id="cx-save-btn">保存设置</button>
             <button type="button" class="cx-btn" id="cx-play-btn">立即播放</button>
             <button type="button" class="cx-btn" id="cx-next-btn">手动下一节</button>
             <button type="button" class="cx-btn" id="cx-scan-btn">重新扫描视频</button>
@@ -566,17 +633,29 @@
     document.documentElement.appendChild(root);
     panelMounted = true;
 
+    document.querySelector("#cx-start-btn").addEventListener("click", () => startAutomation());
+    document.querySelector("#cx-stop-btn").addEventListener("click", () => stopAutomation());
     document.querySelector("#cx-save-btn").addEventListener("click", () => saveFromPanel());
     document.querySelector("#cx-play-btn").addEventListener("click", () => {
+      if (!settings.enabled) {
+        pushLog("请先点「开始」再播放", "warn");
+        return;
+      }
       requestPlayEverywhere("manual-play-btn");
     });
     document.querySelector("#cx-next-btn").addEventListener("click", () => {
+      if (!settings.enabled) {
+        pushLog("请先点「开始」再跳转", "warn");
+        return;
+      }
       clickNextLesson("manual");
     });
     document.querySelector("#cx-scan-btn").addEventListener("click", () => {
       scanVideos();
-      applySpeedToVideos("manual-scan");
-      requestPlayEverywhere("manual-scan");
+      if (settings.enabled) {
+        applySpeedToVideos("manual-scan");
+        requestPlayEverywhere("manual-scan");
+      }
       pushLog("手动重新扫描完成");
     });
     document.querySelector("#cx-collapse-btn").addEventListener("click", () => {
@@ -633,6 +712,7 @@
     }
 
     if (data.type === "PLAY") {
+      if (!settings.enabled) return;
       tryClickPlayButtons();
       getLocalVideos().forEach((v) => tryAutoPlay(v, true));
       notifyHook({ action: "play" });
@@ -708,7 +788,8 @@
           }
         }
       }, 1500);
-      pushLog(isTop ? "顶层脚本启动" : "iframe 脚本启动", "ok");
+      pushLog(isTop ? "顶层脚本已加载（默认停止，请点开始）" : "iframe 脚本已加载", "ok");
+      if (isTop) syncPanelControls();
     });
   }
 

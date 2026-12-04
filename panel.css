@@ -33,10 +33,60 @@
   justify-content: space-between;
   gap: 8px;
   padding: 10px 12px;
-  background: linear-gradient(90deg, #0ea5e9 0%, #0369a1 100%);
+  background: linear-gradient(90deg, #64748b 0%, #475569 100%);
   color: #fff;
   cursor: move;
   user-select: none;
+}
+
+#cx-auto-panel.cx-is-running .cx-header {
+  background: linear-gradient(90deg, #0ea5e9 0%, #0369a1 100%);
+}
+
+#cx-auto-panel .cx-run-row {
+  margin-bottom: 8px;
+}
+
+#cx-auto-panel .cx-run-status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#cx-auto-panel .cx-run-status.cx-stopped {
+  background: rgba(248, 113, 113, 0.2);
+  color: #fca5a5;
+}
+
+#cx-auto-panel .cx-run-status.cx-running {
+  background: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
+}
+
+#cx-auto-panel .cx-run-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+#cx-auto-panel button.cx-btn-start {
+  background: #059669;
+  border-color: #047857;
+  font-weight: 700;
+}
+
+#cx-auto-panel button.cx-btn-stop {
+  background: #dc2626;
+  border-color: #b91c1c;
+  font-weight: 700;
+}
+
+#cx-auto-panel button.cx-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 #cx-auto-panel .cx-header-title {
