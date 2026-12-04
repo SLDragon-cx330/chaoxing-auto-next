@@ -5,6 +5,12 @@
 
 > **明明在上班，为什么还要自己掏钱、自己熬夜，才能把工作要求学完？**
 
+<p align="center">
+  <img src="https://cz930.com/ruoyi-api/profile/upload/2026/12/04/cover_20261204231012A010.png" alt="超星自动下一集软件界面" width="95%" />
+  <br/>
+  <sub>软件界面：开始 / 停止 · 1–10 倍速 · 左控制 / 右实时日志</sub>
+</p>
+
 ---
 
 ### 我为什么做这个
@@ -23,6 +29,33 @@
 
 所以我想做点什么。  
 做不了报销，改不了制度，但至少能让屏幕前的人少耗一点精力、少熬一点夜——**为爱发电，也是为自己和同类人出一口气。**
+
+---
+
+### 我们面对的平台
+
+就是这类继续教育 / 超星网课页面：登录、进课、几十小时不能快进。
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="https://cz930.com/ruoyi-api/profile/upload/2026/12/04/cover_20261204230314A007.png" alt="学习平台登录页" />
+      <br/>
+      <sub>学习平台登录页</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="https://cz930.com/ruoyi-api/profile/upload/2026/12/04/cover_20261204230401A008.png" alt="继续教育网首页" />
+      <br/>
+      <sub>继续教育网首页</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="https://cz930.com/ruoyi-api/profile/upload/2026/12/04/cover_20261204230444A009.png" alt="章节学习页与插件面板" width="92%" />
+  <br/>
+  <sub>章节学习页：播完自动下一集，面板实时看日志</sub>
+</p>
 
 ---
 
