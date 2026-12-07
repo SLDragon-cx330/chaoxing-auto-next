@@ -172,8 +172,25 @@
     } catch (_) {
       settings = { ...DEFAULTS };
     }
-    notifyHook();
-    applySpeedToVideos("settings-loaded");
+
+    // 顶层每次进入页面都默认停止；只有用户点「开始」才开启
+    // （避免旧版把 enabled:true 写进 storage 后一直自动跑）
+    if (isTop) {
+      settings.enabled = false;
+      try {
+        await chrome.storage.sync.set({ enabled: false });
+      } catch (_) {}
+      playBoostUntil = 0;
+      switching = false;
+    }
+
+    notifyHook({
+      enabled: !!settings.enabled,
+      autoPlay: !!settings.enabled,
+    });
+    if (settings.enabled) {
+      applySpeedToVideos("settings-loaded");
+    }
     syncPanelControls();
   }
 
