@@ -141,16 +141,62 @@
     notifyHook({ action: "pause", enabled: false, autoPlay: false });
   }
 
-  async function startAutomation() {
-    settings.enabled = true;
-    await chrome.storage.sync.set({ enabled: true });
+  function readPanelIntoSettings() {
+    if (!isTop || !panelMounted) return;
+    const autoNext = document.querySelector("#cx-autoNext");
+    const skipFinished = document.querySelector("#cx-skipFinished");
+    const speed = document.querySelector("#cx-speed");
+    if (autoNext) settings.autoNext = !!autoNext.checked;
+    if (skipFinished) settings.skipFinished = !!skipFinished.checked;
+    if (speed) {
+      settings.speed = Math.min(10, Math.max(1, Number(speed.value) || 1));
+    }
+  }
+
+  async function applySpeedNow(reason = "speed-change") {
+    readPanelIntoSettings();
+    const rate = Number(settings.speed) || 1;
+    await chrome.storage.sync.set({
+      speed: rate,
+      autoNext: !!settings.autoNext,
+      skipFinished: !!settings.skipFinished,
+    });
     window.postMessage({ source: BUS, type: "APPLY", settings: { ...settings } }, "*");
-    notifyHook({ enabled: true, autoPlay: true, action: "play" });
+    notifyHook({
+      enabled: !!settings.enabled,
+      autoPlay: !!settings.enabled,
+      speed: rate,
+    });
+    broadcastToSameOriginFrames();
+    if (settings.enabled) applySpeedToVideos(reason);
+    syncPanelControls();
+    pushLog(`倍速已设为 ${rate}x`, "ok");
+  }
+
+  async function startAutomation() {
+    readPanelIntoSettings();
+    settings.enabled = true;
+    await chrome.storage.sync.set({
+      enabled: true,
+      speed: Number(settings.speed) || 1,
+      autoNext: !!settings.autoNext,
+      skipFinished: !!settings.skipFinished,
+    });
+    window.postMessage({ source: BUS, type: "APPLY", settings: { ...settings } }, "*");
+    notifyHook({
+      enabled: true,
+      autoPlay: true,
+      speed: Number(settings.speed) || 1,
+      action: "play",
+    });
     broadcastToSameOriginFrames();
     applySpeedToVideos("start");
     requestPlayEverywhere("user-start");
     syncPanelControls();
-    pushLog("▶ 已开始：自动下一集 / 倍速 / 自动播放已启用", "ok");
+    pushLog(
+      `▶ 已开始：倍速 ${settings.speed}x · 自动下一集 / 自动播放已启用`,
+      "ok"
+    );
   }
 
   async function stopAutomation() {
@@ -571,21 +617,32 @@
     syncPanelControls();
   }
 
-  function broadcastToSameOriginFrames() {
-    document.querySelectorAll("iframe").forEach((frame) => {
+  function broadcastToSameOriginFrames(rootWin = window, depth = 0) {
+    if (depth > 8) return;
+    let doc;
+    try {
+      doc = rootWin.document;
+    } catch (_) {
+      return;
+    }
+    doc.querySelectorAll("iframe").forEach((frame) => {
       try {
-        frame.contentWindow?.postMessage(
+        const w = frame.contentWindow;
+        if (!w) return;
+        w.postMessage(
           { source: BUS, type: "APPLY", settings: { ...settings } },
           "*"
         );
-        frame.contentWindow?.postMessage(
+        w.postMessage(
           {
             source: HOOK,
             enabled: !!settings.enabled,
+            autoPlay: !!settings.enabled,
             speed: Number(settings.speed) || 1,
           },
           "*"
         );
+        broadcastToSameOriginFrames(w, depth + 1);
       } catch (_) {}
     });
   }
@@ -624,7 +681,7 @@
               <button type="button" class="cx-btn cx-btn-start" id="cx-start-btn">开始</button>
               <button type="button" class="cx-btn cx-btn-stop" id="cx-stop-btn" disabled>停止</button>
             </div>
-            <div class="cx-hint">点「开始」才自动化；点「停止」立刻暂停并关闭自动化</div>
+            <div class="cx-hint">点「开始」才自动化；改倍速会立即生效，无需先保存</div>
             <div class="cx-row"><span>自动下一集</span>${makeSwitch("cx-autoNext", true)}</div>
             <div class="cx-row"><span>只跳未完成</span>${makeSwitch("cx-skipFinished", true)}</div>
             <div class="cx-row" style="display:block;">
@@ -653,6 +710,17 @@
     document.querySelector("#cx-start-btn").addEventListener("click", () => startAutomation());
     document.querySelector("#cx-stop-btn").addEventListener("click", () => stopAutomation());
     document.querySelector("#cx-save-btn").addEventListener("click", () => saveFromPanel());
+    document.querySelector("#cx-speed").addEventListener("change", () => {
+      applySpeedNow("select-change");
+    });
+    document.querySelector("#cx-autoNext").addEventListener("change", () => {
+      readPanelIntoSettings();
+      chrome.storage.sync.set({ autoNext: !!settings.autoNext });
+    });
+    document.querySelector("#cx-skipFinished").addEventListener("change", () => {
+      readPanelIntoSettings();
+      chrome.storage.sync.set({ skipFinished: !!settings.skipFinished });
+    });
     document.querySelector("#cx-play-btn").addEventListener("click", () => {
       if (!settings.enabled) {
         pushLog("请先点「开始」再播放", "warn");
